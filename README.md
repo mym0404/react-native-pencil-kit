@@ -75,6 +75,8 @@ import PencilKitView, { type PencilKitRef, type PencilKitTool } from 'react-nati
 | `getBase64JpegData(options: { scale?: number; compression?: number }): Promise<string>`  | Get current drawing data as base64 jpeg  form          | `scale = 0` means use default `UIScreen.main.scale`. default compression is `0.93` |
 | `loadDrawing(path: string): Promise<void>`                                               | Load drawing data from file system                     |                                                                                    |
 | `loadBase64Data(base64: string): Promise<void>`                                          | Load base64 drawing data into canvas                   | Use base64 get from `getBase64Data()`                                              |
+| `getDrawingBounds(): Promise<{ x, y, width, height }>` | Bounds of the current drawing in canvas points | Zero rect when the drawing is empty |
+| `transformDrawing({ a, b, c, d, tx, ty }): Promise<void>` | Apply an affine transform to the current drawing | For example, rescale a drawing saved on a canvas of another size. Not added to undo history |
 | `setTool(params: { toolType: PencilKitTool; width?: number; color?: ColorValue }): void` | Set `PencilKitTool` type with width and color          |                                                                                    |
 
 ## Tools

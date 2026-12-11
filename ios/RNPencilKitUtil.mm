@@ -113,6 +113,48 @@ RCT_EXPORT_MODULE()
   });
 }
 
+- (void)getDrawingBounds:(double)viewId
+                 resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject {
+  RCTExecuteOnMainQueue(^{
+    RNPencilKit* view = [self getView:viewId];
+    if (!view) {
+      [self doReject:reject name:@"getDrawingBounds"];
+      return;
+    }
+    CGRect bounds = [view getDrawingBounds];
+    if (CGRectIsNull(bounds) || CGRectIsInfinite(bounds)) {
+      bounds = CGRectZero;
+    }
+    resolve(@{
+      @"x" : @(bounds.origin.x),
+      @"y" : @(bounds.origin.y),
+      @"width" : @(bounds.size.width),
+      @"height" : @(bounds.size.height),
+    });
+  });
+}
+
+- (void)transformDrawing:(double)viewId
+                       a:(double)a
+                       b:(double)b
+                       c:(double)c
+                       d:(double)d
+                      tx:(double)tx
+                      ty:(double)ty
+                 resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject {
+  RCTExecuteOnMainQueue(^{
+    RNPencilKit* view = [self getView:viewId];
+    if (!view) {
+      [self doReject:reject name:@"transformDrawing"];
+      return;
+    }
+    [view transformDrawing:CGAffineTransformMake(a, b, c, d, tx, ty)];
+    resolve(@"");
+  });
+}
+
 - (NSNumber*)isPencilKitAvailable {
   if (@available(iOS 14, *)) {
     return @(YES);

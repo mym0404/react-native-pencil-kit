@@ -181,6 +181,16 @@ getEmitter(const SharedViewEventEmitter emitter) {
   }
 }
 
+- (CGRect)getDrawingBounds {
+  return _view.drawing.bounds;
+}
+
+- (void)transformDrawing:(CGAffineTransform)transform {
+  // Setting the drawing programmatically isn't recorded by the canvas undo manager,
+  // so the transform can't be undone into a misaligned state.
+  [_view setDrawing:[_view.drawing drawingByApplyingTransform:transform]];
+}
+
 - (PKCanvasView*)copyCanvas:(PKCanvasView*)v {
   PKCanvasView* newView = [[PKCanvasView alloc] initWithFrame:v.frame];
   newView.alwaysBounceVertical = v.alwaysBounceVertical;

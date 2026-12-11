@@ -18,6 +18,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString*)saveDrawing:(nonnull NSString*)path;
 - (BOOL)loadDrawing:(nonnull NSString*)path;
 - (BOOL)loadBase64Data:(nonnull NSString*)base64;
+- (CGRect)getDrawingBounds;
+- (void)transformDrawing:(CGAffineTransform)transform;
 @end
 
 NS_ASSUME_NONNULL_END

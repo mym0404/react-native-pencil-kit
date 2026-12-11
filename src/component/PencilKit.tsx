@@ -36,6 +36,19 @@ export type PencilKitTool =
   | 'eraserBitmap'
   | 'eraserFixedWidthBitmap'
   | 'lasso';
+export type PencilKitRect = { x: number; y: number; width: number; height: number };
+/**
+ * Affine transform matrix, as in `CGAffineTransform`:
+ * x' = a * x + c * y + tx, y' = b * x + d * y + ty. Omitted entries default to identity.
+ */
+export type PencilKitAffineTransform = {
+  a?: number;
+  b?: number;
+  c?: number;
+  d?: number;
+  tx?: number;
+  ty?: number;
+};
 export type PencilKitRef = {
   clear: () => void;
   showToolPicker: () => void;
@@ -49,6 +62,8 @@ export type PencilKitRef = {
   getBase64PngData: (params?: { scale?: number }) => Promise<string>;
   getBase64JpegData: (params?: { scale?: number; compression?: number }) => Promise<string>;
   loadBase64Data: (base64: string) => Promise<void>;
+  getDrawingBounds: () => Promise<PencilKitRect>;
+  transformDrawing: (transform: PencilKitAffineTransform) => Promise<void>;
 };
 export type PencilKitComponentType = ForwardRefExoticComponent<
   PencilKitProps & RefAttributes<PencilKitRef>
