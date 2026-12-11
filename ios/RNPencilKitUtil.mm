@@ -43,12 +43,18 @@ RCT_EXPORT_MODULE()
                   reject:(RCTPromiseRejectBlock)reject {
   RCTExecuteOnMainQueue(^{
     RNPencilKit* view = [self getView:viewId];
-    NSString* ret = [view getBase64PngData:scale];
-    if (ret) {
-      resolve(ret);
-    } else {
+    if (!view) {
       [self doReject:reject name:@"getBase64PngData"];
+      return;
     }
+    [view getBase64PngData:scale
+                completion:^(NSString* _Nullable ret) {
+                  if (ret) {
+                    resolve(ret);
+                  } else {
+                    [self doReject:reject name:@"getBase64PngData"];
+                  }
+                }];
   });
 }
 
@@ -59,12 +65,19 @@ RCT_EXPORT_MODULE()
                    reject:(RCTPromiseRejectBlock)reject {
   RCTExecuteOnMainQueue(^{
     RNPencilKit* view = [self getView:viewId];
-    NSString* ret = [view getBase64JpegData:scale compression:compression];
-    if (ret) {
-      resolve(ret);
-    } else {
+    if (!view) {
       [self doReject:reject name:@"getBase64JpegData"];
+      return;
     }
+    [view getBase64JpegData:scale
+                compression:compression
+                 completion:^(NSString* _Nullable ret) {
+                   if (ret) {
+                     resolve(ret);
+                   } else {
+                     [self doReject:reject name:@"getBase64JpegData"];
+                   }
+                 }];
   });
 }
 

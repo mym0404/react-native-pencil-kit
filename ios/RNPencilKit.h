@@ -13,8 +13,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface RNPencilKit : RCTViewComponentView
 - (NSString*)getBase64Data;
-- (NSString*)getBase64PngData:(double)scale;
-- (NSString*)getBase64JpegData:(double)scale compression:(double)compression;
+- (void)getBase64PngData:(double)scale completion:(void (^)(NSString* _Nullable))completion;
+- (void)getBase64JpegData:(double)scale
+              compression:(double)compression
+               completion:(void (^)(NSString* _Nullable))completion;
 - (NSString*)saveDrawing:(nonnull NSString*)path;
 - (BOOL)loadDrawing:(nonnull NSString*)path;
 - (BOOL)loadBase64Data:(nonnull NSString*)base64;

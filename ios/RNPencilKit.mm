@@ -106,26 +106,45 @@ getEmitter(const SharedViewEventEmitter emitter) {
   return [_view.drawing.dataRepresentation base64EncodedStringWithOptions:0];
 }
 
-- (NSString*)getBase64PngData:(double)scale {
-  NSData* data = _view.drawing.dataRepresentation;
-  if (!data) {
-    return nil;
-  }
-  UIImage* image = [_view.drawing imageFromRect:_view.bounds
-                                          scale:scale == 0 ? UIScreen.mainScreen.scale : scale];
-  NSData* imageData = UIImagePNGRepresentation(image);
-  return [imageData base64EncodedStringWithOptions:0];
+// Rendering the drawing to an image on the main thread while the canvas is rendering its tiles
+// (right after a load, a stroke or an undo) leaves part of the canvas unpainted, and strokes
+// drawn over that part stay invisible. So the image is made on a background queue from a
+// snapshot of the drawing; that also keeps the slow encode off the main thread.
+- (void)renderImageWithScale:(double)scale
+                      encode:(NSData* _Nullable (^)(UIImage*))encode
+                  completion:(void (^)(NSString* _Nullable))completion {
+  PKDrawing* drawing = _view.drawing;
+  CGRect rect = _view.bounds;
+  CGFloat imageScale = scale == 0 ? UIScreen.mainScreen.scale : scale;
+  UITraitCollection* traits = _view.traitCollection;
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+    __block UIImage* image = nil;
+    // Ink colors adapt to the interface style, so render with the canvas's traits.
+    [traits performAsCurrentTraitCollection:^{
+      image = [drawing imageFromRect:rect scale:imageScale];
+    }];
+    NSData* imageData = image ? encode(image) : nil;
+    completion([imageData base64EncodedStringWithOptions:0]);
+  });
 }
 
-- (NSString*)getBase64JpegData:(double)scale compression:(double)compression {
-  NSData* data = _view.drawing.dataRepresentation;
-  if (!data) {
-    return nil;
-  }
-  UIImage* image = [_view.drawing imageFromRect:_view.bounds
-                                          scale:scale == 0 ? UIScreen.mainScreen.scale : scale];
-  NSData* imageData = UIImageJPEGRepresentation(image, compression == 0 ? 0.93 : compression);
-  return [imageData base64EncodedStringWithOptions:0];
+- (void)getBase64PngData:(double)scale completion:(void (^)(NSString* _Nullable))completion {
+  [self renderImageWithScale:scale
+                      encode:^NSData*(UIImage* image) {
+                        return UIImagePNGRepresentation(image);
+                      }
+                  completion:completion];
+}
+
+- (void)getBase64JpegData:(double)scale
+              compression:(double)compression
+               completion:(void (^)(NSString* _Nullable))completion {
+  [self renderImageWithScale:scale
+                      encode:^NSData*(UIImage* image) {
+                        return UIImageJPEGRepresentation(image,
+                                                         compression == 0 ? 0.93 : compression);
+                      }
+                  completion:completion];
 }
 
 - (NSString*)saveDrawing:(NSString*)path {
