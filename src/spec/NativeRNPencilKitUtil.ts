@@ -15,6 +15,21 @@ export interface Spec extends TurboModule {
   saveDrawing(viewId: CodegenTypes.Double, path: string): Promise<string>;
   loadDrawing(viewId: CodegenTypes.Double, path: string): Promise<void>;
   loadBase64Data(viewId: CodegenTypes.Double, base64: string): Promise<void>;
+  getDrawingBounds(viewId: CodegenTypes.Double): Promise<{
+    x: CodegenTypes.Double;
+    y: CodegenTypes.Double;
+    width: CodegenTypes.Double;
+    height: CodegenTypes.Double;
+  }>;
+  transformDrawing(
+    viewId: CodegenTypes.Double,
+    a: CodegenTypes.Double,
+    b: CodegenTypes.Double,
+    c: CodegenTypes.Double,
+    d: CodegenTypes.Double,
+    tx: CodegenTypes.Double,
+    ty: CodegenTypes.Double,
+  ): Promise<void>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('RNPencilKitUtil');

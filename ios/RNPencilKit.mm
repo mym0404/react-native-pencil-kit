@@ -170,15 +170,32 @@ getEmitter(const SharedViewEventEmitter emitter) {
   if (error || !drawing) {
     return NO;
   } else {
-    PKCanvasView* newCanvas = [self copyCanvas:_view];
-    [_view removeFromSuperview];
-    _view = newCanvas;
-    self.contentView = newCanvas;
-
-    [_view.undoManager removeAllActions];
-    [_view setDrawing:drawing];
+    [self replaceCanvasWithDrawing:drawing];
     return YES;
   }
+}
+
+// Swap in a fresh canvas holding `drawing`. A new canvas starts with an empty undo stack,
+// and no render from the previous drawing is left pending on it.
+- (void)replaceCanvasWithDrawing:(PKDrawing*)drawing {
+  PKCanvasView* newCanvas = [self copyCanvas:_view];
+  [_view removeFromSuperview];
+  _view = newCanvas;
+  self.contentView = newCanvas;
+
+  [_view.undoManager removeAllActions];
+  [_view setDrawing:drawing];
+}
+
+- (CGRect)getDrawingBounds {
+  return _view.drawing.bounds;
+}
+
+- (void)transformDrawing:(CGAffineTransform)transform {
+  // Setting the transformed drawing on the live canvas right after a load can leave strokes
+  // unrendered, so it goes onto a fresh canvas instead. That also clears the undo stack,
+  // so the transform can't be undone into a misaligned state.
+  [self replaceCanvasWithDrawing:[_view.drawing drawingByApplyingTransform:transform]];
 }
 
 - (PKCanvasView*)copyCanvas:(PKCanvasView*)v {

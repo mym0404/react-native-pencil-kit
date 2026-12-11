@@ -77,6 +77,16 @@ function PencilKitComponent(
 
         return NativeRNPencilKitUtil.loadBase64Data(handle, base64);
       },
+      getDrawingBounds: async () => {
+        const handle = findNodeHandle(nativeRef.current) ?? -1;
+
+        return NativeRNPencilKitUtil.getDrawingBounds(handle);
+      },
+      transformDrawing: async ({ a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0 }) => {
+        const handle = findNodeHandle(nativeRef.current) ?? -1;
+
+        return NativeRNPencilKitUtil.transformDrawing(handle, a, b, c, d, tx, ty);
+      },
       setTool: ({ color, toolType, width }) =>
         Commands.setTool(
           nativeRef.current!,
